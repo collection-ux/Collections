@@ -2,8 +2,8 @@
 import { useState } from 'react';
 export async function startPayment(orderId) {
   const res = await fetch('/api/paystack/initialize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.url) throw new Error(body.error || 'Payment could not start. Please try again.');
   location.assign(body.url);
 }
 export default function PayButton({ orderId }) {

@@ -6,13 +6,13 @@ import Card, { useGo } from './ProductCard';
 import Art from './Art';
 
 const clothing = ['T-Shirts','Hoodies','Sweatshirts'];
-const Section = ({ title, items }) => <section className="wrap"><h2 className="mb-6 text-4xl">{title}</h2><div className="grid4">{items.map((i) => <Card key={i.id} item={i} />)}</div></section>;
+const Section = ({ title, items }) => !!items.length && <section className="wrap"><h2 className="mb-6 text-4xl">{title}</h2><div className="grid4">{items.map((i) => <Card key={i.id} item={i} />)}</div></section>;
 
 export default function Home() {
   const s = useStore(), go = useGo(), { products, categories } = s;
   const vip = products.find((p) => p.category === 'Concert Cards') || products[0];
   const [email, setEmail] = useState(''), [note, setNote] = useState('');
-  const subscribe = (e) => { e.preventDefault(); setNote(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Email looks valid. Signups are not saved yet; this arrives with the backend.' : 'Enter a valid email, like name@example.com.'); };
+  const subscribe = (e) => { e.preventDefault(); setNote(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Email looks valid. Email sign-up is not available yet.' : 'Enter a valid email, like name@example.com.'); };
   return <>
       <section className="bg-[radial-gradient(circle_at_80%_30%,#D7192D55,transparent_55%)]">
         <div className="wrap grid items-center gap-8 !py-20 md:grid-cols-[3fr_2fr]">
@@ -30,7 +30,7 @@ export default function Home() {
       <section className="border-y border-red bg-panel"><div className="wrap grid items-center gap-8 md:grid-cols-2">
         <div className="group overflow-hidden"><Art item={vip} /></div>
         <div><h2 className="text-5xl">{vip.name}</h2><p className="my-4 text-mute">{vip.description}</p><p className="mb-4 text-3xl">From {money(vip.price)}</p>
-          <div className="flex gap-3"><button className="btn ghost" onClick={() => s.open(vip)}>View product</button><button className="btn" onClick={() => s.add(vip)}>Add to cart</button></div></div>
+          <div className="flex gap-3"><button className="btn ghost" onClick={() => s.open(vip)}>View product</button><button className="btn" onClick={() => vip.sizes.length || vip.variants.length ? s.open(vip) : s.add(vip)}>Add to cart</button></div></div>
       </div></section>
       <div id="featured"><Section title="Featured products" items={products.filter((p) => p.featured)} /></div>
       <Section title="New arrivals" items={products.filter((p) => p.isNew)} />

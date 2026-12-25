@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useStore } from './StoreProvider';
 import { money } from '../lib/products';
@@ -14,8 +14,7 @@ const steps = ['Information', 'Shipping address', 'Shipping method', 'Review and
 export default function Checkout() {
   const { cart, ready, user, saved, wish, products } = useStore();
   const [methods, setMethods] = useState(null), [method, setMethod] = useState(''), [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
-  const request = useRef(null);
-  useEffect(() => { const db = supabase(); if (!db) return setMethods([]); db.from('shipping_methods').select('*').then(({ data, error }) => error ? setProblem('Shipping options could not load. Refresh to retry.') : setMethods(data)); }, []);
+  useEffect(() => { const db = supabase(); if (!db) return setMethods([]); db.from('shipping_methods').select('*').eq('active', true).then(({ data, error }) => error ? setProblem('Shipping options could not load. Refresh to retry.') : setMethods(data)); }, []);
   const [step, setStep] = useState(0), [info, setInfo] = useState({}), [address, setAddress] = useState({});
   if (!ready) return <p className="wrap">Loading your cart</p>;
   if (!cart.length) return <div className="wrap"><h1 className="mb-4 text-5xl">Checkout</h1><p className="mb-4">Your cart is empty.</p><Link className="btn" href="/shop">Browse the shop</Link></div>;
@@ -24,13 +23,12 @@ export default function Checkout() {
   const options = (methods || []).filter((m) => !m.countries?.length || m.countries.some((c) => c.trim().toLowerCase() === (address.country || '').trim().toLowerCase()));
   const place = async () => {
     setBusy(true); setProblem('');
-    request.current ||= crypto.randomUUID();
     try {
       await saved();
       const db = supabase();
       const stored = await db.rpc('save_shopping', { lines: cart, wish });
       if (stored.error) throw stored.error;
-      const { data: id, error } = await db.rpc('place_order', { ship: { ...address, email: info.email, method }, method, request: request.current });
+      const { data: id, error } = await db.rpc('place_order', { ship: { ...address, email: info.email, method }, method, request: crypto.randomUUID() });
       if (error) throw error;
       try {
         await startPayment(id);

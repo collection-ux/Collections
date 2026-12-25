@@ -14,3 +14,7 @@ test('timestamped signature', () => {
   assert(!validSignature('{}', head, 'k', 'w', 2000));
   assert(!validSignature('{}', head, 'k', 'other', 1100));
 });
+test('either signature passes during secret rotation', () => {
+  const head = h({ 'paystack-signature': `t=1000,v1=old:${sign('old', '1000.{}')},v1=new:${sign('new', '1000.{}')}` });
+  for (const secret of ['old', 'new']) assert(validSignature('{}', head, 'k', secret, 1000));
+});

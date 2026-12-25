@@ -51,3 +51,6 @@ Order: 001, seed.sql, 002, 003, 004, 005. Run each migration once and record it.
 Back up, pause checkout, and deploy this code together with 005. Then run supabase/tests/security.sql on a test project (it rolls back).
 Admin stock edits are now "stock change" (+/-) with a reason; held units are not touched.
 Commit package-lock.json after the first successful npm install.
+
+## Payments fix: run 007_failed_recheck.sql
+Run once, after 006. Then run supabase/tests/payments.sql on a test project (it rolls back).

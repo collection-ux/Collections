@@ -23,3 +23,9 @@ test('cart options and totals', () => {
   assert.equal(cart.length, 1);
   assert.equal(totals(cart, [item]).subtotal, 600);
 });
+test('every gateway status is forwarded unchanged (mocked)', async () => {
+  for (const status of ['success', 'failed', 'abandoned', 'pending']) {
+    const got = await settleWith('r', async () => ({ reference: 'r', status }), async (x) => x);
+    assert.equal(got.result, status);
+  }
+});
