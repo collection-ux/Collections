@@ -23,7 +23,7 @@ export function Buy({ item, move }) {
     <p className="text-sm">{item.category}. {item.available && !item.soldOut ? 'In stock' : 'Sold out'}</p>
     {[[item.variants, variant, setVariant, 'Style'], [item.sizes, size, setSize, 'Size']].map(([list, val, set, label]) => list.length > 0 && <fieldset key={label}><legend className="mb-2 text-sm">{label}</legend><div className="flex flex-wrap gap-2">{list.map((z) => <button key={z} aria-pressed={val === z} onClick={() => set(z)} className={chip(val === z)}>{z}</button>)}</div></fieldset>)}
     <div className="flex items-center gap-3"><button className={chip()} aria-label="Decrease quantity" onClick={() => setQty(Math.max(1, qty - 1))}>-</button><span aria-live="polite">{qty}</span><button className={chip()} aria-label="Increase quantity" onClick={() => setQty(Math.min(99, qty + 1))}>+</button></div>
-    <button className="btn w-full" disabled={!item.available || !!need} onClick={() => { s.add(item, { size, variant, qty }); if (move) s.like(item.id); }}>{need || 'Add to cart'}</button>
+    <button className="btn w-full" disabled={!item.available || item.soldOut || !!need} onClick={() => { s.add(item, { size, variant, qty }); if (move) s.like(item.id); }}>{need || 'Add to cart'}</button>
     <button className="btn ghost w-full" aria-pressed={liked} onClick={() => s.like(item.id)}>{liked ? 'Remove from wishlist' : 'Add to wishlist'}</button>
   </div>;
 }
