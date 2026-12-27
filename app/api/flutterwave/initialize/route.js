@@ -30,7 +30,7 @@ export async function POST(request) {
       // amount arrives in cents; Flutterwave expects dollars. The charge currency is always USD.
       initialize: ({ orderId: id, amount, reference, email, name }) => flutterwave('/payments', {
         tx_ref: reference, amount: amount / 100, currency: 'USD', redirect_url: `${site}/payment/callback`, payment_options: 'card',
-        customer: { email, name }, meta: { order_id: id }, customizations: { title: 'EMINEM COLLECTION' },
+        customer: { email }, meta: { order_id: id }, customizations: { title: 'EMINEM COLLECTION' },
         configurations: { session_duration: SESSION_MINUTES, max_retry_attempt: 5 },
       }),
     });
