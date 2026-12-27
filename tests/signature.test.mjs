@@ -1,20 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { createHmac } from 'node:crypto';
-import { validSignature } from '../lib/signature.js';
-const sign = (k, v) => createHmac('sha512', k).update(v).digest('hex'), h = (o) => new Headers(o);
-test('legacy signature', () => {
-  assert(validSignature('{}', h({ 'x-paystack-signature': sign('k', '{}') }), 'k'));
-  assert(!validSignature('{"a":1}', h({ 'x-paystack-signature': sign('k', '{}') }), 'k'));
-  assert(!validSignature('{}', h({}), 'k'));
-});
-test('timestamped signature', () => {
-  const head = h({ 'paystack-signature': `t=1000,v1=whk_a:${sign('w', '1000.{}')}` });
-  assert(validSignature('{}', head, 'k', 'w', 1100));
-  assert(!validSignature('{}', head, 'k', 'w', 2000));
-  assert(!validSignature('{}', head, 'k', 'other', 1100));
-});
-test('either signature passes during secret rotation', () => {
-  const head = h({ 'paystack-signature': `t=1000,v1=old:${sign('old', '1000.{}')},v1=new:${sign('new', '1000.{}')}` });
-  for (const secret of ['old', 'new']) assert(validSignature('{}', head, 'k', secret, 1000));
+import { validWebhook } from '../lib/signature.js';
+const h = (o) => new Headers(o);
+test('webhook secret hash', () => {
+  assert(validWebhook(h({ 'verif-hash': 'my-secret' }), 'my-secret'));
+  for (const bad of [{}, { 'verif-hash': '' }, { 'verif-hash': 'my-secreT' }, { 'x-paystack-signature': 'my-secret' }]) assert(!validWebhook(h(bad), 'my-secret'));
+  assert(!validWebhook(h({ 'verif-hash': '' }), ''));
+  assert(!validWebhook(h({ 'verif-hash': 'x' }), undefined));
 });

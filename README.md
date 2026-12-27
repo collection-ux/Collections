@@ -10,17 +10,11 @@ Open email links in the same browser that requested them.
 ## Products
 The storefront reads Supabase. `lib/products.js` is only the initial seed; the seed never overwrites existing rows. Edit live products in Supabase.
 
-## Paystack (run 001, seed, 002, then 003)
-1. An eligible adult or business holds the account. Set test keys, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` in `.env.local`.
+## Flutterwave (run 001, seed, 002 to 007, then 008)
+Full setup, currency notes and the go-live checklist are in [FLUTTERWAVE.md](FLUTTERWAVE.md).
+1. Put your test secret key (`FLWSECK_TEST-...`), `FLW_SECRET_HASH`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` in `.env.local`.
 2. Add a real shipping rate (below). Orders without one cannot be paid.
-3. Set the webhook URL to `https://YOUR-DOMAIN/api/paystack/webhook` (public HTTPS; not localhost). Set `PAYSTACK_WEBHOOK_SECRET` if your dashboard issues a `whsec_` secret.
-4. USD needs approval and international payments; Nigerian businesses also need a Zenith Bank USD account for payouts.
-5. Enable Apple Pay and Google Pay in Preferences; Apple Pay may require domain registration. Paystack decides what each customer sees.
-
-## Before going live
-Run every test below in test mode, check RLS with two accounts, publish legal, shipping and refund policies, confirm rights to the name and images, then use live keys and set `PAYSTACK_ALLOW_LIVE=true`.
-Test: success, failure, cancel, abandon, retry, repeated callback and webhook, another customer's order, cart kept on failure and cleared on success.
-Payments marked `review` need a manual check in Paystack and possibly a refund.
+3. Set the webhook URL to `https://YOUR-DOMAIN/api/flutterwave/webhook` with the same secret hash.
 
 ## Admin and shipping (SQL editor only)
 - `update profiles set role='admin' where id='USER_UUID';` (admins may manage catalogue and shipping, and read orders)
@@ -35,7 +29,7 @@ Assign a role in the SQL editor: `update profiles set role='admin' where id=(sel
 - Add category, product (price in cents), then at least one variant (blank size and style if none). Archive by unticking is_public.
 - Images are URLs; put licensed files in public/ and use /file.jpg.
 - Blank stock means untracked. Stock drops once, when payment is verified. Unpaid orders reserve nothing, so two buyers can pay for the last item; check order notes for STOCK SHORT.
-- Cancellations and refunds do not restock: edit stock by hand. Refund in the Paystack dashboard; this app does not record refunds yet.
+- Cancellations and refunds do not restock: edit stock by hand. Refund in the Flutterwave dashboard (see FLUTTERWAVE.md to record it).
 - Add a shipping method before checkout. Blank countries means all.
 - Lists show up to 500 rows.
 
@@ -53,4 +47,5 @@ Admin stock edits are now "stock change" (+/-) with a reason; held units are not
 Commit package-lock.json after the first successful npm install.
 
 ## Payments fix: run 007_failed_recheck.sql
+(Flutterwave also needs 008_flutterwave.sql, after this.)
 Run once, after 006. Then run supabase/tests/payments.sql on a test project (it rolls back).

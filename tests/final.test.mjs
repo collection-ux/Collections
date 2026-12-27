@@ -3,8 +3,8 @@ import assert from 'node:assert';
 import { isCheckoutUrl } from '../lib/checkout-url.js';
 import { reconcile } from '../lib/reconcile.js';
 test('checkout URL validation', () => {
-  assert(isCheckoutUrl('https://checkout.paystack.com/abc'));
-  for (const bad of [undefined, '', 'nonsense', 'http://checkout.paystack.com/a', 'https://paystack.com.evil.test/a', 'https://evilpaystack.com', 'javascript:alert(1)']) assert(!isCheckoutUrl(bad), String(bad));
+  for (const good of ['https://checkout.flutterwave.com/v3/hosted/pay/abc', 'https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/abc']) assert(isCheckoutUrl(good));
+  for (const bad of [undefined, '', 'nonsense', 'http://checkout.flutterwave.com/a', 'https://flutterwave.com.evil.test/a', 'https://evilflutterwave.com', 'https://checkout.paystack.com/a', 'https://a@checkout.flutterwave.com/a', 'javascript:alert(1)']) assert(!isCheckoutUrl(bad), String(bad));
 });
 test('reconciliation throttle (mocked)', async () => {
   const run = (claim, settle = async () => {}, n = 1) => reconcile({ countOpen: async () => n, claim: async () => claim, settle });

@@ -22,7 +22,7 @@ const tabs = {
   product_images: { fields: 'product_id:ref.products position:number', add: true, remove: true },
   shipping_methods: { fields: 'code label price_cents:money countries:list active:bool', add: true, key: 'code' },
   orders: { fields: 'status:status', select: '*, order_items(name,size,style,quantity,unit_cents), order_notes(note,created_at)' },
-  payments: { select: 'reference, order_id, user_id, amount_cents, currency, status, channel:gateway->>channel, created_at, verified_at' },
+  payments: { select: 'reference, order_id, user_id, provider, amount_cents, currency, status, channel:gateway->>channel, created_at, verified_at' },
   reservations: {},
   inventory_log: {},
   customers: {},
