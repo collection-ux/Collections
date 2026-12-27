@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Search, User, Heart, ShoppingBag, Menu, X } from 'lucide-react';
 import { useStore } from './StoreProvider';
@@ -8,13 +9,7 @@ import Art from './Art';
 import { CartView, WishView } from './Drawer';
 
 const nav = [['Home','home'],['Shop','All'],['Clothing','Clothing'],['Shoes','Shoes'],['Concert Cards','Concert Cards'],['Collectibles','Collectibles'],['Accessories','Accessories']];
-const info = {
-  About: 'An independently operated store. Not affiliated with or endorsed by Eminem or his representatives.',
-  Contact: 'Contact details will be added before launch.', FAQs: 'Collectible cards are not tickets and give no access or benefits.',
-  Shipping: 'Shipping regions, costs and times are not yet set.', Returns: 'Returns policy to be written before launch.',
-  Privacy: 'Privacy policy to be written before launch.', Terms: 'Terms and conditions to be written before launch.',
-  Social: 'Social media accounts are not yet linked.', Account: 'Sign-in arrives with the backend stage.',
-};
+const pages = [['About', 'about'], ['Contact', 'contact'], ['FAQs', 'faqs'], ['Shipping', 'shipping'], ['Returns', 'returns'], ['Privacy', 'privacy'], ['Terms', 'terms']];
 
 export default function Shell({ children }) {
   const { panel, setPanel, count, products, failed } = useStore();
@@ -43,14 +38,14 @@ export default function Shell({ children }) {
     <main>{!/^\/($|shop|product|checkout)/.test(path) ? children : failed ? <p className="wrap" role="alert">The store could not load. Please refresh.</p> : !products.length ? <p className="wrap">No products yet.</p> : children}</main>
     <footer className="border-t border-line bg-panel"><div className="wrap">
       <p className="text-xl font-bold">EMINEM COLLECTION</p>
-      <div className="my-5 flex flex-wrap gap-4 text-sm">{Object.keys(info).filter((k) => !['Account', 'Social'].includes(k)).map((k) => <button key={k} onClick={() => { setPanel(null); router.push(`/info/${k.toLowerCase()}`); }}>{k}</button>)}<button onClick={() => go('All')}>Shop</button></div>
+      <div className="my-5 flex flex-wrap gap-4 text-sm">{pages.map(([label, slug]) => <Link key={slug} href={`/info/${slug}`} onClick={() => setPanel(null)}>{label}</Link>)}<button onClick={() => go('All')}>Shop</button></div>
       <p className="text-xs text-mute">Independently operated. Not affiliated with or endorsed by Eminem. © {new Date().getFullYear()} EMINEM COLLECTION.</p>
     </div></footer>
     {panel && <div className="fixed inset-0 z-30 flex justify-end bg-black/70" onClick={() => setPanel(null)}>
       <div role="dialog" aria-modal="true" className="h-full w-full max-w-md overflow-y-auto bg-panel p-6" onClick={(e) => e.stopPropagation()}>
         <button autoFocus aria-label="Close" className="ml-auto block" onClick={() => setPanel(null)}><X /></button>
         {panel.item ? <div key={panel.item.id}><Art item={panel.item} /><h2 className="my-3 text-3xl">{panel.item.name}</h2><Buy item={panel.item} move={panel.move} /></div>
-          : <><h2 className="mb-4 text-3xl">{panel}</h2>{panel === 'Cart' ? <CartView /> : panel === 'Wishlist' ? <WishView /> : <p className="text-mute">{info[panel]}</p>}</>}
+          : <><h2 className="mb-4 text-3xl">{panel}</h2>{panel === 'Cart' ? <CartView /> : <WishView />}</>}
       </div>
     </div>}
   </div>;

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { useStore } from './StoreProvider';
 import Card from './ProductCard';
 
@@ -18,10 +19,11 @@ export default function Shop({ initial = 'All', query = '' }) {
     && `${p.name} ${p.category}`.toLowerCase().includes(f.q.trim().toLowerCase()))
     .sort((a, b) => f.sort === 'low' ? a.price - b.price : f.sort === 'high' ? b.price - a.price : !!b.featured - !!a.featured);
   const select = (k, label, opts) => <select aria-label={label} value={f[k]} onChange={set(k)} className="border border-line bg-card p-3">{opts.map((o) => <option key={o} value={o}>{o === 'any' ? 'Any price' : o === 'All' ? 'All categories' : o}</option>)}</select>;
-  return <section className="wrap"><h1 className="mb-4 text-5xl">Shop</h1>
+  return <section className="wrap"><h1 className="mb-2 text-5xl">{f.cat === 'All' ? 'Shop' : f.cat}</h1>
+    <p className="mb-6 max-w-2xl text-mute">Music-inspired fashion, footwear and collectibles. Prices are in US dollars. See <Link className="underline" href="/info/shipping">shipping</Link> and <Link className="underline" href="/info/returns">returns</Link>.</p>
+    <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Categories">{['All', 'Clothing', ...categories].map((c) => <button key={c} aria-pressed={f.cat === c} onClick={() => setF({ ...f, cat: c })} className={`border px-3 py-2 text-sm ${f.cat === c ? 'border-red bg-red' : 'border-line'}`}>{c}</button>)}</div>
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <input aria-label="Search products" placeholder="Search products" value={f.q} onChange={set('q')} className="border border-line bg-card p-3" />
-      {select('cat', 'Category', ['All', 'Clothing', ...categories])}
       {select('price', 'Price', Object.keys(prices))}
       {select('show', 'Collection', Object.keys(shows))}
       <select aria-label="Sort" value={f.sort} onChange={set('sort')} className="border border-line bg-card p-3"><option value="featured">Featured first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
