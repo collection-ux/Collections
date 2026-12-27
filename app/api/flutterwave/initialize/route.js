@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { serverClient } from '../../../../lib/supabase/server';
-import { admin, paystack, settle } from '../../../../lib/paystack';
-import { startPayment } from '../../../../lib/initialize';
+import { admin, flutterwave, settle } from '../../../../lib/flutterwave';
+import { startPayment, SESSION_MINUTES } from '../../../../lib/initialize';
 import { payConfigError } from '../../../../lib/env';
 const must = ({ data, error }) => {
   if (error) {
@@ -27,7 +27,12 @@ export async function POST(request) {
       newReference: () => `EC-${randomUUID()}`,
       insert: async (row) => !(await server.from('payments').insert(row)).error,
       saveUrl: async (ref, url) => !(await server.from('payments').update({ authorization_url: url }).eq('reference', ref).select('id').single()).error,
-      initialize: ({ orderId: id, ...rest }) => paystack('/transaction/initialize', { ...rest, currency: 'USD', callback_url: `${site}/payment/callback`, metadata: { order_id: id, cancel_action: `${site}/account/orders/${id}` } }),
+      // amount arrives in cents; Flutterwave expects dollars. The charge currency is always USD.
+      initialize: ({ orderId: id, amount, reference, email, name }) => flutterwave('/payments', {
+        tx_ref: reference, amount: amount / 100, currency: 'USD', redirect_url: `${site}/payment/callback`, payment_options: 'card',
+        customer: { email, name }, meta: { order_id: id }, customizations: { title: 'EMINEM COLLECTION' },
+        configurations: { session_duration: SESSION_MINUTES, max_retry_attempt: 5 },
+      }),
     });
     return Response.json(body, { status });
   } catch (error) {

@@ -1,7 +1,7 @@
 import { serverClient } from '../../../../lib/supabase/server';
-import { admin, settle } from '../../../../lib/paystack';
+import { admin, settle } from '../../../../lib/flutterwave';
 import { reconcile } from '../../../../lib/reconcile';
-import { claim } from '../../../../lib/claim';
+import { claim, CHECKABLE } from '../../../../lib/claim';
 // Re-verifies the signed-in customer's own unresolved payments for one order.
 export async function POST(request) {
   try {
@@ -13,7 +13,7 @@ export async function POST(request) {
     const server = admin();
     const { status, body } = await reconcile({
       settle,
-      countOpen: async () => { const { count, error } = await server.from('payments').select('id', { count: 'exact', head: true }).eq('order_id', own.data.id).in('status', ['initialized', 'pending', 'abandoned']); if (error) throw error; return count; },
+      countOpen: async () => { const { count, error } = await server.from('payments').select('id', { count: 'exact', head: true }).eq('order_id', own.data.id).eq('provider', 'flutterwave').in('status', CHECKABLE); if (error) throw error; return count; },
       claim: () => claim(server, 'order_id', own.data.id),
     });
     return Response.json(body, { status });

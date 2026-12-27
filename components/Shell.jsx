@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Search, User, Heart, ShoppingBag, Menu, X } from 'lucide-react';
 import { useStore } from './StoreProvider';
@@ -20,6 +20,13 @@ export default function Shell({ children }) {
   const { panel, setPanel, count, products, failed } = useStore();
   const [menu, setMenu] = useState(false), [find, setFind] = useState(null);
   const router = useRouter(), route = useGo(), path = usePathname();
+  useEffect(() => { setMenu(false); }, [path]);
+  useEffect(() => {
+    if (!panel) return;
+    const key = (e) => e.key === 'Escape' && setPanel(null);
+    document.body.style.overflow = 'hidden'; addEventListener('keydown', key);
+    return () => { document.body.style.overflow = ''; removeEventListener('keydown', key); };
+  }, [panel]);
   const go = (to) => { setMenu(false); route(to); };
   return <div id="home">
     <header className="sticky top-0 z-20 border-b border-line bg-ink/95">
@@ -33,13 +40,13 @@ export default function Shell({ children }) {
       {find !== null && <form className="mx-auto flex max-w-7xl gap-2 px-4 pb-3" onSubmit={(e) => { e.preventDefault(); setPanel(null); setFind(null); router.push(`/shop?q=${encodeURIComponent(find.trim())}`); }}>
         <input autoFocus aria-label="Search the store" placeholder="Search the store" value={find} onChange={(e) => setFind(e.target.value)} className="flex-1 border border-line bg-card p-2" /><button className="btn">Search</button></form>}
     </header>
-    <main>{/^\/(admin|info|login|account)/.test(path) ? children : failed ? <p className="wrap" role="alert">The store could not load. Please refresh.</p> : !products.length ? <p className="wrap">No products yet.</p> : children}</main>
+    <main>{!/^\/($|shop|product|checkout)/.test(path) ? children : failed ? <p className="wrap" role="alert">The store could not load. Please refresh.</p> : !products.length ? <p className="wrap">No products yet.</p> : children}</main>
     <footer className="border-t border-line bg-panel"><div className="wrap">
       <p className="text-xl font-bold">EMINEM COLLECTION</p>
       <div className="my-5 flex flex-wrap gap-4 text-sm">{Object.keys(info).filter((k) => !['Account', 'Social'].includes(k)).map((k) => <button key={k} onClick={() => { setPanel(null); router.push(`/info/${k.toLowerCase()}`); }}>{k}</button>)}<button onClick={() => go('All')}>Shop</button></div>
       <p className="text-xs text-mute">Independently operated. Not affiliated with or endorsed by Eminem. © {new Date().getFullYear()} EMINEM COLLECTION.</p>
     </div></footer>
-    {panel && <div className="fixed inset-0 z-30 flex justify-end bg-black/70" onClick={() => setPanel(null)} onKeyDown={(e) => e.key === 'Escape' && setPanel(null)}>
+    {panel && <div className="fixed inset-0 z-30 flex justify-end bg-black/70" onClick={() => setPanel(null)}>
       <div role="dialog" aria-modal="true" className="h-full w-full max-w-md overflow-y-auto bg-panel p-6" onClick={(e) => e.stopPropagation()}>
         <button autoFocus aria-label="Close" className="ml-auto block" onClick={() => setPanel(null)}><X /></button>
         {panel.item ? <div key={panel.item.id}><Art item={panel.item} /><h2 className="my-3 text-3xl">{panel.item.name}</h2><Buy item={panel.item} move={panel.move} /></div>

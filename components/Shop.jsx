@@ -4,7 +4,7 @@ import { useStore } from './StoreProvider';
 import Card from './ProductCard';
 
 const clothing = ['T-Shirts','Hoodies','Sweatshirts'];
-const prices = { any: [0, Infinity], 'Under $50': [0, 49], '$50 to $150': [50, 150], 'Over $150': [151, Infinity] };
+const prices = { any: [0, Infinity], 'Under $50': [0, 49.99], '$50 to $150': [50, 150], 'Over $150': [150.01, Infinity] };
 const shows = { 'All products': () => true, Featured: (p) => p.featured, 'New arrivals': (p) => p.isNew, 'Best sellers': (p) => p.best };
 
 export default function Shop({ initial = 'All', query = '' }) {

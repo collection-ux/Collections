@@ -20,7 +20,7 @@ export function CartView() {
         <div className="mt-2 flex items-center gap-3"><button aria-label="Decrease quantity" className="border border-line px-3" onClick={() => qty(l.key, l.qty - 1)}>-</button>{l.qty}<button aria-label="Increase quantity" className="border border-line px-3" onClick={() => qty(l.key, l.qty + 1)}>+</button><button className="text-red" onClick={() => qty(l.key, 0)}>Remove</button></div></div>
       <b>{money(p.price * l.qty)}</b></div>; })}
     <dl className="my-4 grid grid-cols-2 gap-1 [&>dd]:text-right"><dt>Items</dt><dd>{count}</dd><dt>Subtotal</dt><dd>{money(subtotal)}</dd><dt>Shipping</dt><dd>To be confirmed</dd><dt className="font-bold">Estimated total</dt><dd className="font-bold">{money(subtotal)}</dd></dl>
-    <p className="text-sm text-mute">Total excludes shipping. Payment is completed on Paystack.</p>
+    <p className="text-sm text-mute">Total excludes shipping. Payment is completed on Flutterwave.</p>
     <Link className="btn mt-4 w-full" href="/checkout" onClick={() => setPanel(null)}>Go to checkout</Link>
   </>;
 }

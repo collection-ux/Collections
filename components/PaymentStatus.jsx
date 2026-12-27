@@ -14,12 +14,12 @@ export default function PaymentStatus({ order }) {
   if (state === 'paid') return order.payments?.some((p) => p.status === 'review') ? <p className="my-3 border border-red p-3">A second payment is under review. Do not pay again; contact the store.</p> : null;
   const check = async () => {
     setBusy(true); setError('');
-    const res = await fetch('/api/paystack/reconcile', { method: 'POST', body: JSON.stringify({ orderId: order.id }) }).catch(() => null);
+    const res = await fetch('/api/flutterwave/reconcile', { method: 'POST', body: JSON.stringify({ orderId: order.id }) }).catch(() => null);
     if (res?.ok) return location.reload();
     setError('Status could not be checked. Try again later.'); setBusy(false);
   };
   return <div className="my-3 border border-red p-3"><p>{text[state]}</p>
-    {['pending', 'abandoned'].includes(state) && <button className="btn ghost my-2" disabled={busy} onClick={check}>Check payment status</button>}
+    {['pending', 'abandoned', 'failed'].includes(state) && <button className="btn ghost my-2" disabled={busy} onClick={check}>Check payment status</button>}
     {['unpaid', 'failed', 'abandoned'].includes(state) && order.status === 'pending' && <PayButton orderId={order.id} />}
     <p role="alert">{error}</p></div>;
 }

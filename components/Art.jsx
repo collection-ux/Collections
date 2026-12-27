@@ -9,7 +9,7 @@ const shapes = {
   Posters: 'M45 20h110v160H45Z',
 };
 export default function Art({ item, view = 0 }) {
-  if (item.images[view]) return <img src={item.images[view]} alt={item.name} loading="lazy" className="aspect-square w-full object-cover" />;
+  if (item.images[view]) return <img src={item.images[view]} alt={item.name} loading="lazy" className="aspect-square w-full bg-card object-contain" />;
   const card = item.category === 'Concert Cards';
   return <svg viewBox="0 0 200 200" role="img" aria-label={`${item.name} mockup`} className="aspect-square w-full bg-gradient-to-br from-panel via-card to-red/30 transition duration-500 group-hover:scale-105">
     <path transform={['', 'translate(200 0) scale(-1 1)', 'translate(-60 -60) scale(1.6)'][view]} fillRule="evenodd" fill={item.color || '#222'} stroke={card ? '#d4af37' : '#777'} strokeWidth="2" d={shapes[item.category === 'Sweatshirts' ? 'T-Shirts' : item.category] || 'M45 60h110v100H45Z'} />

@@ -42,7 +42,7 @@ export default function Card({ item }) {
       <p className="flex justify-between text-sm"><b>{money(item.price)}</b><span className="text-mute">{item.available && !item.soldOut ? 'In stock' : 'Sold out'}</span></p>
       <div className="mt-3 flex gap-2">
         <Link className="btn ghost flex-1 !px-2" href={`/product/${item.id}`} onClick={() => s.setPanel(null)}>View product</Link>
-        <button className="btn flex-1 !px-2" disabled={!item.available || item.soldOut} onClick={() => item.sizes.length ? s.open(item) : s.add(item)}>{item.sizes.length ? 'Choose size' : 'Add to cart'}</button>
+        <button className="btn flex-1 !px-2" disabled={!item.available || item.soldOut} onClick={() => item.sizes.length || item.variants.length ? s.open(item) : s.add(item)}>{item.sizes.length || item.variants.length ? 'Choose options' : 'Add to cart'}</button>
       </div>
     </div>
   </article>;

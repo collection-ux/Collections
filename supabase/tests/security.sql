@@ -17,7 +17,7 @@ do $$ declare v uuid; o1 uuid:='00000000-0000-0000-0000-000000000001'; o2 uuid:=
  update reservations set expires_at=now()-interval '1 minute' where order_id=o1;
  perform release_expired();
  assert (select stock from product_variants where id=v)=1, 'expiry';
- insert into payments(order_id,user_id,reference,amount_cents) values(o1,'00000000-0000-0000-0000-00000000000c','zz-ref',100);
+ insert into payments(order_id,user_id,reference,amount_cents,provider) values(o1,'00000000-0000-0000-0000-00000000000c','zz-ref',100,'flutterwave');
  assert confirm_payment('zz-ref',100,'USD','cust@test.invalid','success','{}')='success', 'settle';
  assert confirm_payment('zz-ref',100,'USD','cust@test.invalid','success','{}')='success', 'repeat';
  assert (select stock from product_variants where id=v)=0, 'deducted once';

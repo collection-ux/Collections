@@ -1,1 +1,1 @@
-export default function Loading(){return <p className="wrap" role="status">Loading</p>}
+export default function Loading(){return <div className="wrap" role="status" aria-label="Loading"><div className="mb-4 h-10 w-48 animate-pulse bg-card"/><div className="grid4">{[0,1,2,3].map((i)=><div key={i} className="h-64 animate-pulse bg-card"/>)}</div></div>}
